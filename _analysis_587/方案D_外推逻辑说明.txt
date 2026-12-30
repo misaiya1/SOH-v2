@@ -1,0 +1,3 @@
+﻿Get-Content "D:\02_Jinko\02_temporary\02_version2\daily\_logs\fix_02.log" -Wait -Tail 20 -Encoding UTF8
+
+fix_04.log、fix_05.log、fix_06.log。

@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>晶科SOH计算平台--灵活版 </title>
+    <style>
+        /* 保持原有的CSS样式不变 */
+        :root {
+            --primary: #1a3a5f;
+            --secondary: #2c7be5;
+            --accent: #e63757;
+            --light: #f5f8fa;
+            --dark: #0b1727;
+            --success: #00d97e;
+            --warning: #f6c343;
+            --error: #e63757;
+            --gray: #6e84a3;
+            --light-gray: #e3ebf6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f5ff, #e6f0ff);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 导航栏样式 */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            padding: 15px 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-container {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .brand-icon {
+            background: var(--secondary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-link {
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(44, 123, 229, 0.15);
+            color: var(--secondary);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            background: var(--accent);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* 导航栏样式结束 */
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--secondary), var(--success));
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 2.8rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: var(--gray);
+            font-size: 1.25rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .error-container {
+            background-color: #ffebee;
+            border: 1px solid var(--error);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            animation: fadeIn 0.5s ease-in-out;
+            display: flex;
+            align-items: center;
+        }
+
+        .error-icon {
+            color: var(--error);
+            font-size: 2rem;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .error-message {
+            color: var(--error);
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .error-details {
+            margin-top: 10px;
+            background: rgba(230, 55, 87, 0.08);
+            padding: 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            font-size: 0.95rem;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: var(--secondary);
+            border-radius: 0 10px 10px 0;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .section-icon {
+            background: var(--secondary);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 8px rgba(44, 123, 229, 0.3);
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-size: 1.9rem;
+            font-weight: 700;
+        }
+
+        .section-description {
+            color: var(--gray);
+            margin-top: 8px;
+            font-size: 1.05rem;
+        }
+
+        /* 第一部分：参数表格样式 */
+        .param-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .param-group {
+            background: #f8fafd;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #dde5f0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .param-group.has-error {
+            border-color: var(--error);
+            background-color: #fff2f4;
+            animation: pulse 1.5s infinite;
+        }
+
+        .param-group:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+            border-color: var(--secondary);
+        }
+
+        .param-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1.05rem;
+        }
+
+        .param-label::after {
+            content: ':';
+        }
+
+        .error-text {
+            color: var(--error);
+            font-size: 0.9rem;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .param-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #d1dde9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+            color: var(--dark);
+        }
+
+        .param-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(44, 123, 229, 0.15);
+        }
+
+        .param-input.error {
+            border-color: var(--error);
+        }
+
+        select.param-input {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e84a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 16px;
+            padding-right: 40px;
+        }
+
+        /* 第二部分：动态表格样式 */
+        .year-control-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .control-group-item {
+            display: flex;
+            align-items: center;
+            background: #f8fafd;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid #dde5f0;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .control-label {
+            font-weight: 600;
+            margin-right: 15px;
+            color: var(--dark);
+            min-width: 140px;
+            font-size: 1.1rem;
+        }
+
+        .year-input {
+            padding: 12px 15px;
+            border: 1px solid #d1dde9;
+            border-radius: 8px;
+            font-size: 16px;
+            width: 120px;
+            transition: all 0.3s;
+        }
+
+        .year-input:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(44, 123, 229, 0.15);
+            outline: none;
+        }
+
+        .generate-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 15px;
+            transition: background 0.3s, transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .generate-btn:hover {
+            background: #1d63c9;
+            transform: translateY(-2px);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            background: white;
+            margin-top: 15px;
+        }
+
+        .dynamic-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .dynamic-table th {
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+        }
+
+        .dynamic-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--light-gray);
+            background: white;
+        }
+
+        .dynamic-table tr:nth-child(even) td {
+            background-color: #f9fbfd;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .action-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn.secondary {
+            background: var(--gray);
+        }
+
+        .action-btn:hover {
+            background: #1d63c9;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+    </style>
+
+    {% if error %}
+        <div class="error-container">
+            <div class="error-icon">⚠️</div>
+            <div>
+                <div class="error-message">
+                    <strong>系统错误：</strong> {{ error }}
+                    <div class="error-details">请检查参数设置并重新提交</div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</head>
+<body>
+<div class="container">
+
+    <!-- 新增导航条 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="brand">
+                <div class="brand-icon">🔋</div>
+                <div class="brand-text">晶科SOH计算平台</div>
+            </div>
+
+            <div class="nav-links">
+                <a href="#" class="nav-link active">🏠 首页</a>
+                <a href="#" class="nav-link">📈 计算平台</a>
+                <a href="#" class="nav-link">📚 使用文档</a>
+                <a href="#" class="nav-link">📞 技术支持</a>
+                <a href="#" class="nav-link">👤 个人中心</a>
+            </div>
+
+            <div class="user-info">
+                <div class="user-avatar">张</div>
+                <div class="user-name">张工程师</div>
+                <a href="#" class="nav-link">🚪 退出</a>
+            </div>
+        </div>
+    </nav>
+
+    <form method="POST" action="/">
+        <header>
+            <h1>晶科SOH计算平台--灵活版 V0 -----20250916</h1>
+        </header>
+
+        <!-- 第一部分：参数输入表格 -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">1</div>
+                <div>
+                    <h2 class="section-title">基本参数设置</h2>
+                    <p class="section-description">设置系统基本运行参数</p>
+                </div>
+            </div>
+
+            {#    第一行#}
+
+            <div class="param-grid">
+
+                <div class="param-group">
+                    <label class="param-label">电芯供应商</label>
+                    <select name="What_GYS" class="param-input" id="What_GYS">
+                        <option value="" disabled {% if not form_data.What_GYS %}selected{% endif %}>
+                            请选择电芯供应商...
+                        </option>
+                        <option value="HC" {% if form_data.What_GYS == 'HC' %}selected{% endif %}>海辰</option>
+                        <option value="YW" {% if form_data.What_GYS == 'YW' %}selected{% endif %}>亿纬</option>
+                        <option value="ZH" {% if form_data.What_GYS == 'ZH' %}selected{% endif %}>中航</option>
+                        <option value="RP" {% if form_data.What_GYS == 'RP' %}selected{% endif %}>瑞浦</option>
+                        <option value="GX" {% if form_data.What_GYS == 'GX' %}selected{% endif %}>国轩</option>
+                        <option value="YJ" {% if form_data.What_GYS == 'YJ' %}selected{% endif %}>远景</option>
+                        <option value="ZY" {% if form_data.What_GYS == 'ZY' %}selected{% endif %}>自研</option>
+                    </select>
+                </div>
+
+                <div class="param-group">
+                    <label class="param-label">电芯型号</label>
+                    <select name="What_typecell" class="param-input" id="What_typecell">
+                        <option value="" {% if not form_data.What_typecell %}selected{% endif %}>请选择电芯型号</option>
+                        <option value="280_nonLi" {% if form_data.What_typecell == '280_nonLi' %}selected{% endif %}>
+                            280Ah-常规电芯
+                        </option>
+                        <option value="314_nonLi" {% if form_data.What_typecell == '314_nonLi' %}selected{% endif %}>
+                            314Ah-常规电芯
+                        </option>
+                        <option value="314_nonLi_pro"
+                                {% if form_data.What_typecell == '314_nonLi_pro' %}selected{% endif %}>
+                            314Ah-超配电芯
+                        </option>
+                        <option value="587_nonLi" {% if form_data.What_typecell == '587_nonLi' %}selected{% endif %}>
+                            587Ah-常规电芯
+                        </option>
+                    </select>
+                </div>
+
+                <div class="param-group">
+                    <label class="param-label">电站额定电量 (MWh)</label>
+                    <input name="Ez" type="number" class="param-input" id="Ez" min="0" step="0.001"
+                           placeholder="输入电站额定电量" value="{{ form_data.get('Ez', 5.015) }}">
+                </div>
+
+                <div class="param-group">
+                    <label class="param-label">电芯额定电量 (Wh)</label>
+                    <input name="Qnm" type="number" class="param-input" id="Qnm" min="0" step="0.01"
+                           placeholder="输入电芯额定容量" value="{{ form_data.get('Qnm', 1004.8) }}">
+                </div>
+
+
+            </div>
+
+            {#    第二行#}
+
+            <div class="param-grid">
+                <!-- 第一行 -->
+                <div class="param-group">
+                    <label class="param-label">循环平均温度(30~38℃) (°C)</label>
+                    <input name="Twork" type="number" class="param-input" id="Twork" min="30" max="38" step="0.1"
+                           placeholder="参考温度：30~38℃" value="{{ form_data.get('Twork', 31) }}">
+                </div>
+
+                <div class="param-group">
+                    <label class="param-label">存储平均温度(25~30℃) (°C)</label>
+                    <input name="Tstore" type="number" class="param-input" id="Tstore" min="25" max="30" step="0.1"
+                           placeholder="参考温度：25~34℃" value="{{ form_data.Tstore or 26 }}">
+                </div>
+
+                <div class="param-group">
+                    <label class="param-label">是否增容及比例</label>
+                    <input name="TRrate" type="number" class="param-input" id="TRrare" min="0" max="2" step="0.001"
+                           placeholder="非特殊情况不修改" value="{{ form_data.get('TRrate', 1.0) }}">
+                </div>
+
+                <div class="param-group">
+                    <label class="param-label">可用有效电量</label>
+                    <input name="TRrate" type="text" class="param-input" readonly value="96%">
+                </div>
+
+
+            </div>
+        </div>
+
+
+        <!-- 第二部分：运输存储动态表格 -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">2</div>
+                <div>
+                    <h2 class="section-title">运输工况数据</h2>
+                    <p class="section-description">设置运输月度参数</p>
+                </div>
+            </div>
+
+            <div class="year-control-group">
+                <div class="control-group-item">
+                    <span class="control-label">运输时长（月）</span>
+                    <input type="number" class="year-input" id="yunshu_month" name="yunshu_month" min="1" max="24"
+                           value="{{ form_data.get('yunshu_month', 6) }}">
+                    <button type="button" class="generate-btn" id="generate-table-transport">
+                        <i class="fas fa-sync-alt"></i> 生成表格
+                    </button>
+                </div>
+
+                <div class="control-group-item">
+                    <span class="control-label">运输过程SOC(18%~27%)</span>
+                    <input type="number" class="year-input" id="yunshu_soc" name="yunshu_soc" min="18" max="27"
+                           step="0.1" value="{{ form_data.get('yunshu_soc', 27) }}">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="dynamic-table">
+                    <thead>
+                    <tr>
+                        <th>月</th>
+                        <th>运输每月平均温度 (℃)</th>
+                    </tr>
+                    </thead>
+                    <tbody id="dynamic-table-body2">
+                    {% for i in range(transport_months) %}
+                        <tr>
+                            <td>第{{ i + 1 }}月</td>
+                            <td>
+                                <input type="number" name="TYS_{{ i }}" class="param-input"
+                                       value="{{ transport_data.TYS[i] }}" min="25" max="55" step="0.1">
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+
+        <!-- 第三部分：SOH工况动态表格 -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">3</div>
+                <div>
+                    <h2 class="section-title">年度运行参数</h2>
+                    <p class="section-description">设置年度运行参数，表格将根据年限自动生成</p>
+                </div>
+            </div>
+
+            <div class="year-control-group">
+                <div class="control-group-item">
+                    <span class="control-label">分析年限</span>
+                    <input type="number" class="year-input" id="analysis_years" name="analysis_years" min="1" max="20"
+                           value="{{ form_data.get('analysis_years', 5) }}">
+                    <button type="button" class="generate-btn" id="generate-table-soh">生成表格</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="dynamic-table">
+                    <thead>
+                    <tr>
+                        <th>年份</th>
+                        <th>充放倍率 P</th>
+                        <th>每天循环次数</th>
+                        <th>充放电深度（50%~100%） (%)</th>
+                        <th>放电截止SOC（0%~30%）</th>
+                        <th>存储SOC（30%~80%） (%)</th>
+                    </tr>
+                    </thead>
+                    <tbody id="dynamic-table-body2">
+                    {% for i in range(transport_months) %}
+                        <tr>
+                            <td>第{{ i + 1 }}月</td>
+                            <td>
+                                <input type="number" name="rateP_{{ i }}" class="param-input"
+                                       value="{{ transport_data.rateP[i] }}" min="25" max="55" step="0.1">
+                            </td>
+                            <td>
+                                <input type="number" name="rateP_{{ i }}" class="param-input"
+                                       value="{{ transport_data.rateP[i] }}" min="25" max="55" step="0.1">
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+        <!-- 第四部分：结果展示 -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">
+                    4
+                </div>
+                <div>
+                    <h2 class="section-title">计算结果</h2>
+                    <p class="section-description">查看系统SOH计算结果，包括图表和详细数据</p>
+                </div>
+
+                <!-- 添加返回按钮 -->
+                <button class="action-btn" id="back-to-edit" style="margin-left: auto;">
+                    ↩ 返回修改
+                </button>
+
+            </div>
+
+            <div class="result-container">
+                <div class="result-box">
+                    <div class="result-icon">
+                        📊
+                    </div>
+                    <h3 class="result-title">计算结果展示</h3>
+                    {% for img_base64 in fig %}
+                        <img src="data:image/png;base64,{{ img_base64 }}" alt="Figure">
+                    {% endfor %}
+                </div>
+
+                <div class="result-box">
+                    <h2 class="result-title">数据下载</h2>
+                    <div class="result-icon">
+                        📋
+                    </div>
+                    <h4>详细数据</h4>
+
+                    {% if excel_b64 %}
+                        <button type="button" class="download-btn" onclick="handleDownload()">下载 SOH Excel 报告
+                        </button>
+                    {% else %}
+                        <div class="info-box">
+                            <p>没有可下载的 Excel 数据。</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {#        <button class="action-btn" id="analyze-btn" style="width: 100%;">#}
+            {#            <i>📈</i> 开始分析#}
+            {#        </button>#}
+
+            <input type="submit" value="📈 提交" class="action-btn" id="analyze-btn"
+                   style="width: 100%; Font-size:21px">
+        </div>
+    </form>
+    <div class="footer">
+        <p>灵活版SOH计算软件 © 2025 | 电芯研发部</p>
+    </div>
+</div>
+
+
+</div>
+
+<script>
+    // 表单状态管理
+    let formState = {
+        What_GYS: 'HC',
+        What_typecell: '314_nonLi',
+        Ez: '5.015',
+        Qnm: '1004.8',
+        Twork: '31',
+        Tstore: '26',
+        analysis_years: '5',
+        yunshu_month: '6',
+        yunshu_soc: '27',
+        TRrate: '1.0',
+        rateP: Array(5).fill('0.5'),
+        timecycle: Array(5).fill('1'),
+        dod: Array(5).fill('100'),
+        dodmin: Array(5).fill('0'),
+        soc: Array(5).fill('50'),
+        TYS: Array(6).fill('25')
+    };
+
+    // 图表实例
+    let sohChart = null;
+
+    // 操作反馈元素
+    const toastElement = document.createElement('div');
+    toastElement.className = 'toast';
+    document.body.appendChild(toastElement);
+
+    // DOM 加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function () {
+        // 初始化表单
+        initializeForm();
+
+        // 绑定事件
+        bindEvents();
+
+        // 初始生成表格
+        generateAnnualTable();
+        generateTransportTable();
+    });
+
+    // 初始化表单
+    function initializeForm() {
+        // 设置表单初始值
+        setFormValues();
+
+        // 保存初始状态
+        saveFormState();
+    }
+
+    // 设置表单初始值
+    function setFormValues() {
+        document.getElementById('What_GYS').value = formState.What_GYS;
+        document.getElementById('What_typecell').value = formState.What_typecell;
+        document.getElementById('Ez').value = formState.Ez;
+        document.getElementById('Qnm').value = formState.Qnm;
+        document.getElementById('Twork').value = formState.Twork;
+        document.getElementById('Tstore').value = formState.Tstore;
+        document.getElementById('TRrate').value = formState.TRrate;
+        document.getElementById('analysis_years').value = formState.analysis_years;
+        document.getElementById('yunshu_soc').value = formState.yunshu_soc;
+        document.getElementById('yunshu_month').value = formState.yunshu_month;
+    }
+
+    // 绑定事件
+    function bindEvents() {
+        // 生成年度表格按钮
+        document.getElementById('generate-table-soh').addEventListener('click', function () {
+            saveFormState();
+            generateAnnualTable();
+            showToast('年度参数表格已更新');
+        });
+
+        // 生成运输表格按钮
+        document.getElementById('generate-table-transport').addEventListener('click', function () {
+            saveFormState();
+            generateTransportTable();
+            showToast('运输工况表格已更新');
+        });
+
+        // 分析按钮
+        document.getElementById('analyze-btn').addEventListener('click', function (e) {
+            e.preventDefault();
+            if (validateForm()) {
+                calculateSOH();
+            } else {
+                showToast('请修正表单中的错误', 'warning');
+            }
+        });
+
+        // 返回修改按钮
+        document.getElementById('back-to-edit').addEventListener('click', function () {
+            document.querySelector('.section:nth-child(1)').scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+
+        // 输入验证
+        const validateInputs = [
+            'Twork', 'Tstore', 'TRrate', 'yunshu_soc'
+        ];
+
+        validateInputs.forEach(id => {
+            const element = document.getElementById(id);
+            if (element) {
+                element.addEventListener('blur', validateField);
+            }
+        });
+    }
+
+    // 保存表单状态
+    function saveFormState() {
+        // 基本参数
+        formState.What_GYS = document.getElementById('What_GYS').value;
+        formState.What_typecell = document.getElementById('What_typecell').value;
+        formState.Ez = document.getElementById('Ez').value;
+        formState.Qnm = document.getElementById('Qnm').value;
+        formState.Twork = document.getElementById('Twork').value;
+        formState.Tstore = document.getElementById('Tstore').value;
+        formState.TRrate = document.getElementById('TRrate').value;
+        formState.analysis_years = document.getElementById('analysis_years').value;
+        formState.yunshu_soc = document.getElementById('yunshu_soc').value;
+        formState.yunshu_month = document.getElementById('yunshu_month').value;
+
+        // 年度参数
+        const ratePInputs = document.querySelectorAll('input[name="rateP[]"]');
+        const timecycleInputs = document.querySelectorAll('input[name="timecycle[]"]');
+        const dodInputs = document.querySelectorAll('input[name="dod[]"]');
+        const dodminInputs = document.querySelectorAll('input[name="dodmin[]"]');
+        const socInputs = document.querySelectorAll('input[name="soc[]"]');
+
+        formState.rateP = Array.from(ratePInputs).map(input => input.value);
+        formState.timecycle = Array.from(timecycleInputs).map(input => input.value);
+        formState.dod = Array.from(dodInputs).map(input => input.value);
+        formState.dodmin = Array.from(dodminInputs).map(input => input.value);
+        formState.soc = Array.from(socInputs).map(input => input.value);
+
+        // 运输参数
+        const TYSInputs = document.querySelectorAll('input[name="TYS[]"]');
+        formState.TYS = Array.from(TYSInputs).map(input => input.value);
+    }
+
+    // 生成年度表格
+    function generateAnnualTable() {
+        const years = parseInt(formState.analysis_years) || 5;
+        if (isNaN(years) || years < 1) {
+            showToast('分析年限必须为正整数', 'error');
+            return;
+        }
+
+        const tableBody = document.getElementById('dynamic-table-body');
+        tableBody.innerHTML = '';
+
+        for (let i = 0; i < years; i++) {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>第${i + 1}年</td>
+                <td>
+                    <input type="number" name="rateP[]" class="param-input"
+                           value="${formState.rateP[i] || 0.5}" min="0" max="1" step="0.001">
+                </td>
+                <td>
+                    <input type="number" name="timecycle[]" class="param-input"
+                           value="${formState.timecycle[i] || 1}" min="0" max="10" step="0.001">
+                </td>
+                <td>
+                    <input type="number" name="dod[]" class="param-input"
+                           value="${formState.dod[i] || 100}" min="50" max="100" step="0.1">
+                </td>
+                <td>
+                    <input type="number" name="dodmin[]" class="param-input"
+                           value="${formState.dodmin[i] || 0}" min="0" max="30" step="0.1">
+                </td>
+                <td>
+                    <input type="number" name="soc[]" class="param-input"
+                           value="${formState.soc[i] || 50}" min="30" max="80" step="0.1">
+                </td>
+            `;
+            tableBody.appendChild(row);
+        }
+    }
+
+    // 生成运输表格
+    function generateTransportTable() {
+        const months = parseInt(formState.yunshu_month) || 6;
+        if (isNaN(months) || months < 1) {
+            showToast('运输时长必须为正整数', 'error');
+            return;
+        }
+
+        const tableBody = document.getElementById('dynamic-table-body2');
+        tableBody.innerHTML = '';
+
+        for (let i = 0; i < months; i++) {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>第${i + 1}月</td>
+                <td>
+                    <input type="number" name="TYS[]" class="param-input"
+                           value="${formState.TYS[i] || 25}" min="25" max="55" step="0.1">
+                </td>
+            `;
+            tableBody.appendChild(row);
+        }
+    }
+
+    // 验证表单字段
+    function validateField(e) {
+        const field = e.target;
+        const value = parseFloat(field.value);
+        let isValid = true;
+        let errorMessage = '';
+
+        if (field.id === 'Twork') {
+            isValid = (value >= 30 && value <= 38);
+            if (!isValid) errorMessage = '循环温度必须在30~38℃之间';
+        } else if (field.id === 'Tstore') {
+            isValid = (value >= 25 && value <= 34);
+            if (!isValid) errorMessage = '存储温度必须在25~34℃之间';
+        } else if (field.id === 'TRrate') {
+            isValid = (value >= 0 && value <= 2);
+            if (!isValid) errorMessage = '增容比例必须在0~2之间';
+        } else if (field.id === 'yunshu_soc') {
+            isValid = (value >= 18 && value <= 27);
+            if (!isValid) errorMessage = '运输SOC必须在18%~27%之间';
+        }
+
+        if (!isValid) {
+            field.classList.add('error');
+            // 显示错误消息
+            let errorElement = field.nextElementSibling;
+            if (!errorElement || !errorElement.classList.contains('error-text')) {
+                errorElement = document.createElement('div');
+                errorElement.className = 'error-text';
+                field.parentNode.insertBefore(errorElement, field.nextSibling);
+            }
+            errorElement.textContent = errorMessage;
+            errorElement.style.display = 'block';
+        } else {
+            field.classList.remove('error');
+            const errorElement = field.nextElementSibling;
+            if (errorElement && errorElement.classList.contains('error-text')) {
+                errorElement.style.display = 'none';
+            }
+        }
+
+        return isValid;
+    }
+
+    // 验证整个表单
+    function validateForm() {
+        saveFormState();
+        let isValid = true;
+
+        // 验证所有输入字段
+        const fieldsToValidate = [
+            {id: 'Twork', min: 30, max: 38, msg: '循环温度必须在30~38℃之间'},
+            {id: 'Tstore', min: 25, max: 34, msg: '存储温度必须在25~34℃之间'},
+            {id: 'TRrate', min: 0, max: 2, msg: '增容比例必须在0~2之间'},
+            {id: 'yunshu_soc', min: 18, max: 27, msg: '运输SOC必须在18%~27%之间'}
+        ];
+
+        fieldsToValidate.forEach(field => {
+            const element = document.getElementById(field.id);
+            if (!element) return;
+
+            const value = parseFloat(element.value);
+
+            if (isNaN(value) || value < field.min || value > field.max) {
+                element.classList.add('error');
+                // 显示错误消息
+                let errorElement = element.nextElementSibling;
+                if (!errorElement || !errorElement.classList.contains('error-text')) {
+                    errorElement = document.createElement('div');
+                    errorElement.className = 'error-text';
+                    element.parentNode.insertBefore(errorElement, element.nextSibling);
+                }
+                errorElement.textContent = field.msg;
+                errorElement.style.display = 'block';
+                isValid = false;
+            } else {
+                element.classList.remove('error');
+                const errorElement = element.nextElementSibling;
+                if (errorElement && errorElement.classList.contains('error-text')) {
+                    errorElement.style.display = 'none';
+                }
+            }
+        });
+
+        // 验证动态表格
+        const tableInputs = document.querySelectorAll('.dynamic-table input');
+        tableInputs.forEach(input => {
+            const value = parseFloat(input.value);
+            let isValidField = true;
+            let errorMsg = '';
+
+            if (input.name.includes('rateP')) {
+                isValidField = !isNaN(value) && value >= 0 && value <= 1;
+                if (!isValidField) errorMsg = '充放倍率必须在0~1之间';
+            } else if (input.name.includes('dod[]')) {
+                isValidField = !isNaN(value) && value >= 50 && value <= 100;
+                if (!isValidField) errorMsg = '充放电深度必须在50%~100%之间';
+            } else if (input.name.includes('dodmin[]')) {
+                isValidField = !isNaN(value) && value >= 0 && value <= 30;
+                if (!isValidField) errorMsg = '放电截止SOC必须在0%~30%之间';
+            } else if (input.name.includes('soc[]')) {
+                isValidField = !isNaN(value) && value >= 30 && value <= 80;
+                if (!isValidField) errorMsg = '存储SOC必须在30%~80%之间';
+            } else if (input.name.includes('TYS[]')) {
+                isValidField = !isNaN(value) && value >= 25 && value <= 55;
+                if (!isValidField) errorMsg = '运输温度必须在25~55℃之间';
+            }
+
+            if (!isValidField) {
+                input.classList.add('error');
+                // 在单元格中显示错误
+                const cell = input.parentNode;
+                let errorElement = cell.querySelector('.error-text');
+                if (!errorElement) {
+                    errorElement = document.createElement('div');
+                    errorElement.className = 'error-text';
+                    cell.appendChild(errorElement);
+                }
+                errorElement.textContent = errorMsg;
+                errorElement.style.display = 'block';
+                isValid = false;
+            } else {
+                input.classList.remove('error');
+                const errorElement = input.nextElementSibling;
+                if (errorElement && errorElement.classList.contains('error-text')) {
+                    errorElement.style.display = 'none';
+                }
+            }
+        });
+
+        return isValid;
+    }
+
+    // 计算SOH（模拟）
+    function calculateSOH() {
+        // 显示加载状态
+        const analyzeBtn = document.getElementById('analyze-btn');
+        analyzeBtn.innerHTML = '<div class="spinner"></div></div> 计算中...';
+        analyzeBtn.disabled = true;
+
+        // 模拟计算时间
+        setTimeout(() => {
+            // 生成模拟数据
+            const years = parseInt(formState.analysis_years);
+            const labels = [];
+            const sohData = [];
+
+            // 初始SOH
+            let currentSOH = 100;
+
+            for (let i = 0; i <= years; i++) {
+                labels.push(`第${i}年`);
+
+                if (i === 0) {
+                    sohData.push(currentSOH);
+                    continue;
+                }
+
+                // 模拟衰减（实际计算应由后端完成）
+                const cycleDecay = 0.3 * (formState.timecycle[i - 1] || 1);
+                const tempDecay = (formState.Twork - 30) * 0.05;
+                const dodDecay = (100 - (formState.dod[i - 1] || 100)) * 0.01;
+
+                currentSOH -= (cycleDecay + tempDecay + dodDecay);
+
+                // 确保SOH不会低于70%
+                if (currentSOH < 70) currentSOH = 70;
+
+                sohData.push(parseFloat(currentSOH.toFixed(1)));
+            }
+
+            // 显示结果
+            analyzeBtn.innerHTML = '📈 重新计算';
+            analyzeBtn.disabled = false;
+
+            // 滚动到结果区域
+            document.getElementById('result-section').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+
+            showToast('计算完成！SOH结果已更新', 'success');
+        }, 2000); // 模拟2秒计算时间
+    }
+
+    // 显示操作反馈
+    function showToast(message, type = 'success') {
+        toastElement.textContent = message;
+        toastElement.className = 'toast';
+
+        // 设置不同消息类型的样式
+        if (type === 'success') {
+            toastElement.style.backgroundColor = '#00d97e';
+        } else if (type === 'error') {
+            toastElement.style.backgroundColor = '#e63757';
+        } else if (type === 'warning') {
+            toastElement.style.backgroundColor = '#f6c343';
+        }
+
+        toastElement.classList.add('show');
+
+        // 3秒后隐藏
+        setTimeout(() => {
+            toastElement.classList.remove('show');
+        }, 3000);
+    }
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电芯研发数据分析系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+<style>
+        :root {
+            --primary: #000305;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #00070e;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --error: #e74c3c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f4f5f6, #e5e8ec);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: var(--dark);
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .error-container {
+            background-color: #ffebee;
+            border: 1px solid var(--error);
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 25px;
+            animation: fadeIn 0.5s ease-in-out;
+            display: flex;
+            align-items: center;
+        }
+
+        .error-icon {
+            color: var(--error);
+            font-size: 1.8rem;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .error-message {
+            color: var(--error);
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .error-details {
+            margin-top: 10px;
+            background: rgba(231, 76, 60, 0.1);
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: var(--secondary);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .section-icon {
+            background: var(--secondary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 80%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .section-description {
+            color: var(--dark);
+            margin-top: 5px;
+            font-size: 1rem;
+        }
+
+        /* 第一部分：参数表格样式 */
+        .param-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .param-group {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .param-group.has-error {
+            border-color: var(--error);
+            background-color: #ffebee;
+            animation: pulse 1.5s infinite;
+        }
+
+        .param-group:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.08);
+            border-color: var(--secondary);
+        }
+
+        .param-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .error-text {
+            color: var(--error);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .param-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        .param-input.error {
+            border-color: var(--error);
+        }
+
+        .param-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        select.param-input {
+            background: white;
+            cursor: pointer;
+        }
+
+        /* 第二部分：动态表格样式 */
+        .year-control {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            max-width: 500px;
+        }
+
+        .control-label {
+            font-weight: 600;
+            margin-right: 15px;
+            color: var(--dark);
+            min-width: 100px;
+        }
+
+        .year-input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            max-width: 150px;
+        }
+
+        .generate-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 15px;
+            transition: background 0.3s;
+        }
+
+        .generate-btn:hover {
+            background: #2980b9;
+        }
+
+        .dynamic-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            background: white;
+        }
+
+        .dynamic-table th {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .dynamic-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .dynamic-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .dynamic-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .dynamic-table tr:hover {
+            background-color: #f1f7fd;
+        }
+
+        /* 第三部分：结果展示 */
+        .result-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .result-box {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #c0c0c0;
+        }
+
+        .result-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .result-description {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .action-btn i {
+            margin-right: 8px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(231, 76, 60, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .param-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .result-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .param-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 15px;
+            }
+
+            .error-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .error-icon {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+
+
+</head>
+<body>
+
+{#<div class="container" style="width: 100%">#}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="auth-card card">
+            <div class="card-header">
+                <h2 class="card-title">用户登录</h2>
+            </div>
+            <div class="flash-container">
+                {% set flashed_messages = get_flashed_messages(with_categories=true) %}
+                {% if flashed_messages %}
+                    {% set last_message = flashed_messages[-1] %}
+                    <div class="alert alert-{{ last_message[0] }} alert-dismissible fade show"></div>
+                    <h4 class="mb-0">{{ last_message[1] }}</h4>
+                    </div>
+                {% endif %}
+        </div>
+        <div class="card-body p-4 p-md-5">
+            <form method="POST" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="username">
+                        <i class="fas fa-user"></i> 用户名
+                    </label>
+                    <div class="input-group-icon">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" name="user_name_login" class="form-control form-control-lg with-icon"
+                               id="username"
+                               placeholder="输入您的用户名">
+                    </div>
+                    <div class="invalid-feedback">
+                        用户名不能为空
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">
+                        <i class="fas fa-envelope"></i> 邮箱地址
+                    </label>
+                    <div class="input-group-icon">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" name="email_name_login" class="form-control form-control-lg with-icon"
+                               id="email"
+                               placeholder="example@mail.com">
+                    </div>
+                    <div class="invalid-feedback">
+                        请输入有效的邮箱地址
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">
+                        <i class="fas fa-lock"></i> 输入密码
+                    </label>
+                    <div class="input-group-icon">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" name="psd_login" class="form-control form-control-lg with-icon"
+                               id="password"
+                               placeholder="至少8个字符">
+                        <button type="button" class="password-toggle">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="invalid-feedback">
+                        密码必须至少8个字符
+                    </div>
+                </div>
+
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-user-plus me-2"></i> 登录账号
+                    </button>
+                </div>
+
+            </form>
+
+
+            <div class="social-login">
+                <a href="#" class="social-btn google">
+                    <i class="fab fa-google"></i>
+                </a>
+                <a href="#" class="social-btn facebook">
+                    <i class="fab fa-facebook-f"></i>
+                </a>
+                <a href="#" class="social-btn twitter">
+                    <i class="fab fa-twitter"></i>
+                </a>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

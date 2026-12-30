@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>晶科SOH计算平台--灵活版 </title>
+    <style>
+        :root {
+            --primary: #1a3a5f;
+            --secondary: #4ba338;
+            --accent: #e63757;
+            --light: #f5f8fa;
+            --dark: #0b1727;
+            --success: #00d97e;
+            --warning: #f6c343;
+            --error: #e63757;
+            --gray: #6e84a3;
+            --light-gray: #e3ebf6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f5ff, #e6f0ff);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            padding: 15px 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-container {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .brand-icon {
+            background: var(--secondary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-link {
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(44, 123, 229, 0.15);
+            color: var(--secondary);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            background: var(--accent);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--secondary), var(--success));
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 2.8rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: var(--gray);
+            font-size: 1.25rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .error-container {
+            background-color: #ffebee;
+            border: 1px solid var(--error);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            animation: fadeIn 0.5s ease-in-out;
+            display: flex;
+            align-items: center;
+        }
+
+        .error-icon {
+            color: var(--error);
+            font-size: 2rem;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .error-message {
+            color: var(--error);
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .error-details {
+            margin-top: 10px;
+            background: rgba(230, 55, 87, 0.08);
+            padding: 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            font-size: 0.95rem;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: var(--secondary);
+            border-radius: 0 10px 10px 0;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .section-icon {
+            background: var(--secondary);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 8px rgba(44, 123, 229, 0.3);
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-size: 1.9rem;
+            font-weight: 700;
+        }
+
+        .section-description {
+            color: var(--gray);
+            margin-top: 8px;
+            font-size: 1.05rem;
+        }
+
+        .param-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .param-group {
+            background: #f8fafd;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #dde5f0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .param-group.has-error {
+            border-color: var(--error);
+            background-color: #fff2f4;
+            animation: pulse 1.5s infinite;
+        }
+
+        .param-group:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+            border-color: var(--secondary);
+        }
+
+        .param-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1.05rem;
+        }
+
+        .param-label::after {
+            content: ':';
+        }
+
+        .error-text {
+            color: var(--error);
+            font-size: 0.9rem;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .param-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #d1dde9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+            color: var(--dark);
+        }
+
+        .param-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(44, 123, 229, 0.15);
+        }
+
+        .param-input.error {
+            border-color: var(--error);
+        }
+
+        select.param-input {
+            appearance: none;
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 16px;
+            padding-right: 40px;
+        }
+
+        .year-control-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .control-group-item {
+            display: flex;
+            align-items: center;
+            background: #f8fafd;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid #dde5f0;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .control-label {
+            font-weight: 600;
+            margin-right: 15px;
+            color: var(--dark);
+            min-width: 140px;
+            font-size: 1.1rem;
+        }
+
+        .year-input {
+            padding: 12px 15px;
+            border: 1px solid #d1dde9;
+            border-radius: 8px;
+            font-size: 16px;
+            width: 120px;
+            transition: all 0.3s;
+        }
+
+        .year-input:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(44, 123, 229, 0.15);
+            outline: none;
+        }
+
+        .generate-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 15px;
+            transition: background 0.3s, transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .generate-btn:hover {
+            background: #1d63c9;
+            transform: translateY(-2px);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            background: white;
+            margin-top: 15px;
+        }
+
+        .dynamic-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .dynamic-table th {
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+        }
+
+        .dynamic-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--light-gray);
+            background: white;
+        }
+
+        .dynamic-table tr:nth-child(even) td {
+            background-color: #f9fbfd;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .action-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn.secondary {
+            background: var(--gray);
+        }
+
+        .action-btn:hover {
+            background: #1d63c9;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .row-actions {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .row-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+            line-height: 1;
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+
+        .row-btn.add {
+            background: var(--success);
+            color: white;
+        }
+
+        .row-btn.add:hover {
+            background: #00b86b;
+            transform: scale(1.1);
+        }
+
+        .row-btn.remove {
+            background: var(--accent);
+            color: white;
+        }
+
+        .row-btn.remove:hover {
+            background: #c62828;
+            transform: scale(1.1);
+        }
+
+        .row-btn.remove:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .table-input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #d1dde9;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: white;
+            color: var(--dark);
+        }
+
+        .table-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(44, 123, 229, 0.15);
+        }
+
+        .table-input.selected {
+            background-color: #fff9c4 !important;
+            border-color: #f9a825 !important;
+        }
+
+        #paste-hint ul {
+            margin: 5px 0 0 20px;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 导航条 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="brand">
+                <div class="brand-icon">🔋</div>
+                <div class="brand-text">晶科SOH计算平台</div>
+            </div>
+            <div class="nav-links">
+                <a href="/" class="nav-link" style="font-size:20px">🏠 SOH计算首页</a>
+                <a href="/auth" class="nav-link" style="font-size:20px">📈 用户登录</a>
+            </div>
+            <div class="user-info">
+                <a href="#" id="logoutButton" class="nav-link" style="font-size:20px">🚪 退出</a>
+            </div>
+        </div>
+    </nav>
+
+    <form id="soh-form">
+        <header>
+            <h1>晶科SOH计算平台--灵活版 V2 ---20260420</h1>
+            <div style="font-size: 18px">普通314Ah安装统一标准 SOH和RTE计算；314Ah Pro按照原瑞浦328电芯，适当优化超配系数；587Ah沿用314Ah常规SOH计算方法，适合瑞浦588Ah和海辰587 A2档</div>
+            <br>
+            <div style="font-size: 15px; color: #4285F4; text-align: left; text-indent: 5em;">备注说明：</div>
+            <div style="font-size: 15px; color: #4285F4; text-align: left; text-indent: 7em;">1，充放电倍率支持0.125-1.0P，倍率增长率按照0.005从0.125增长到1.0P；</div>
+            <div style="font-size: 15px; color: #4285F4; text-align: left; text-indent: 7em;">2，支持循环0-2.55次/天，每天循环次数按照0.01次/天增长率从0增长到2.55次/天；</div>
+            <div style="font-size: 15px; color: #4285F4; text-align: left; text-indent: 7em;">3，本次app计算未考虑可用电量，请根据实际的运用的电压区间真实成组率进行参数修正；</div>
+        </header>
+
+        <!-- 第一部分：基本参数 -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">1</div>
+                <div>
+                    <h2 class="section-title">基本参数设置</h2>
+                    <p class="section-description">设置系统基本运行参数</p>
+                </div>
+            </div>
+            <div class="param-grid">
+                <div class="param-group">
+                    <label class="param-label">电芯类型</label>
+                    <select name="What_typecell" class="param-input" id="What_typecell">
+                        <option value="" selected>请选择电芯型号</option>
+                        <option value="314_nonLi">314Ah-常规电芯</option>
+                        <option value="314_nonLi_pro">314Ah-超配电芯</option>
+                        <option value="587_nonLi">587Ah-常规电芯</option>
+                    </select>
+                </div>
+                <div class="param-group">
+                    <label class="param-label">是否增容及比例</label>
+                    <input name="TRrate" type="number" class="param-input" id="TRrare" min="0" max="2" step="0.001" placeholder="非特殊情况不修改" value="1.0">
+                </div>
+                <div class="param-group">
+                    <label class="param-label">循环平均温度(25~38℃) (°C)</label>
+                    <input name="Twork" type="number" class="param-input" id="Twork" min="25" max="38" step="0.1" placeholder="参考温度：25~38℃" value="30.5">
+                </div>
+            </div>
+        </div>
+
+        <!-- 第二部分：运输存储 -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">2</div>
+                <div>
+                    <h2 class="section-title">运输工况数据</h2>
+                    <p class="section-description">设置每年的具体运行参数，表格将根据年限自动生成</p>
+                </div>
+            </div>
+            <div class="year-control-group">
+                <div class="control-group-item">
+                    <span class="control-label">运输时长 月</span>
+                    <input type="number" class="year-input" id="yunshu_month" name="yunshu_month" min="0" max="24" value="6">
+                    <button type="button" class="generate-btn" id="generate-table-transport">生成表格</button>
+                </div>
+                <div class="control-group-item">
+                    <span class="control-label">运输过程SOC(18%~27%)</span>
+                    <input type="number" class="year-input" id="yunshu_soc" name="yunshu_soc" min="18" max="27" step="0.1" value="27">
+                </div>
+                <div class="control-group-item">
+                    <span class="control-label">运输衰减率 %</span>
+                    <input type="number" class="year-input" id="qloss-input" name="Qloss_yushu" min="0" max="100" step="0.01" value="0">
+                </div>
+            </div>
+            <table class="dynamic-table">
+                <thead>
+                    <tr><th>月</th><th>运输每月平均温度 ℃</th></tr>
+                </thead>
+                <tbody id="dynamic-table-body2"></tbody>
+            </table>
+        </div>
+
+        <!-- 第三部分：SOH工况动态表格 (新版: 默认1行, +/- 控制) -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">3</div>
+                <div>
+                    <h2 class="section-title">年度运行参数</h2>
+                    <p class="section-description">设置每年的具体运行参数，表格行数通过 +/- 调整，自动同步年限。</p>
+                </div>
+            </div>
+            <div class="year-control-group">
+                <div class="control-group-item">
+                    <span class="control-label">分析年限 <span id="yearDisplay">1</span> 年</span>
+                    <button type="button" class="generate-btn" id="paste-data-btn" style="background: var(--success);">📋 粘贴Excel数据</button>
+                    <button type="button" class="generate-btn secondary" id="clear-data-btn" style="background: var(--warning);">🗑️ 清空数据</button>
+                    <button type="button" class="generate-btn secondary" id="copy-data-btn" style="background: var(--gray);">📄 复制表格数据</button>
+                    <button type="button" class="generate-btn secondary" id="fill-from-first-btn" style="background: var(--primary);">📊 按第一行填充</button>
+                </div>
+            </div>
+            <div id="paste-hint" style="display: none; background: #e8f4fd; border: 1px solid var(--secondary); border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 1.5rem;">💡</span>
+                    <div>
+                        <strong>使用说明:</strong>
+                        <ul>
+                            <li>在Excel中选择数据(5列:充放倍率、每天循环次数、充放电深度、放电截止SOC、存储SOC)</li>
+                            <li>复制Excel数据(Ctrl+C)</li>
+                            <li>点击"粘贴Excel数据"按钮，在弹出框中粘贴(Ctrl+V)</li>
+                            <li>使用"按第一行填充"可快速将所有行设为与第一行相同</li>
+                            <li>鼠标拖动可框选多个单元格，批量操作</li>
+                        </ul>
+                    </div>
+                    <button onclick="document.getElementById('paste-hint').style.display='none'" style="margin-left: auto; background: none; border: none; font-size: 1.2rem; cursor: pointer;">✕</button>
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="dynamic-table" id="soh-data-table">
+                    <thead>
+                        <tr>
+                            <th>年份</th>
+                            <th>充放倍率 P</th>
+                            <th>每天循环次数</th>
+                            <th>充放电深度(100%) (%)</th>
+                            <th>放电截止SOC(0%)</th>
+                            <th>存储SOC (%)</th>
+                            <th style="width:90px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dynamic-table-body">
+                        <!-- 动态生成，默认1行 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 第四部分：结果展示 -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">4</div>
+                <div>
+                    <h2 class="section-title">计算结果</h2>
+                    <p class="section-description">系统SOH分析结果与数据导出</p>
+                </div>
+                <button class="action-btn" id="back-to-edit" style="margin-left: auto;">↩ 返回修改</button>
+            </div>
+            <div class="result-container">
+                <div class="result-box">
+                    <div class="result-icon">📊</div>
+                    <h3 class="result-title">分析结果图表</h3>
+                    <div class="chart-container">
+                        <!-- 图表占位 -->
+                    </div>
+                </div>
+                <div class="result-box">
+                    <div class="result-icon">📋</div>
+                    <h3 class="result-title">数据报告导出</h3>
+                    <div class="download-section">
+                        <div class="download-icon">📥</div>
+                        <button type="button" class="action-btn download-btn" onclick="handleDownload()">下载 Excel 报告</button>
+                    </div>
+                </div>
+            </div>
+            <button type="button" id="analyze-btn" class="action-btn" style="width: 100%; font-size:21px; margin-top: 20px;">📈 重新计算</button>
+        </div>
+    </form>
+    <div class="footer"><p>灵活版SOH计算软件 © 2025 | 电芯研发部</p></div>
+</div>
+
+<script>
+    // ========== 核心: 行管理 + 框选 ==========
+
+    let selectedCells = new Set();
+    let isSelecting = false; // 用于框选
+    let selectionStartCell = null;
+
+    function updateYearDisplay() {
+        const rows = document.querySelectorAll('#dynamic-table-body tr');
+        const count = rows.length;
+        document.getElementById('yearDisplay').textContent = count;
+        // 更新每行的年份标签
+        rows.forEach((tr, idx) => {
+            const yearTd = tr.querySelector('td:first-child');
+            if (yearTd) yearTd.textContent = `第${idx+1}年`;
+        });
+    }
+
+    function createRow(index, copyFromRow = null) {
+        const tr = document.createElement('tr');
+        let defaults = ['0.5', '1', '100', '0', '50'];
+        if (copyFromRow) {
+            const inputs = copyFromRow.querySelectorAll('.table-input');
+            defaults = Array.from(inputs).map(inp => inp.value);
+        }
+        tr.innerHTML = `
+            <td>第${index+1}年</td>
+            <td><input type="number" name="rateP[]" class="param-input table-input" value="${defaults[0]}" min="0.125" max="1.000" step="0.005" data-col="0"></td>
+            <td><input type="number" name="timecycle[]" class="param-input table-input" value="${defaults[1]}" min="0" max="2.5" step="0.01" data-col="1"></td>
+            <td><input type="number" name="dod[]" class="param-input table-input" value="${defaults[2]}" min="100" max="100" data-col="2"></td>
+            <td><input type="number" name="dodmin[]" class="param-input table-input" value="${defaults[3]}" min="0" max="0" data-col="3"></td>
+            <td><input type="number" name="soc[]" class="param-input table-input" value="${defaults[4]}" min="50" max="50" data-col="4"></td>
+            <td>
+                <div class="row-actions"></div>
+                    <button type="button" class="row-btn add" title="添加行">+</button>
+                    <button type="button" class="row-btn remove" title="删除行">-</button>
+                </div>
+            </td>
+        `;
+        // 事件绑定
+        const addBtn = tr.querySelector('.row-btn.add');
+        const removeBtn = tr.querySelector('.row-btn.remove');
+        addBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const tbody = document.getElementById('dynamic-table-body');
+            const currentRow = this.closest('tr');
+            const newRow = createRow(tbody.children.length, currentRow);
+            tbody.appendChild(newRow);
+            updateYearDisplay();
+            attachCellEvents(newRow);
+            showToast('已添加一行', 'success');
+        });
+        removeBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const tbody = document.getElementById('dynamic-table-body');
+            if (tbody.children.length <= 1) {
+                showToast('至少保留一行', 'warning');
+                return;
+            }
+            const row = this.closest('tr');
+            row.remove();
+            updateYearDisplay();
+            selectedCells.clear();
+            showToast('已删除一行', 'info');
+        });
+        // 单元格事件
+        attachCellEvents(tr);
+        return tr;
+    }
+
+    function attachCellEvents(tr) {
+        const inputs = tr.querySelectorAll('.table-input');
+        inputs.forEach(inp => {
+            inp.addEventListener('mousedown', function(e) {
+                if (e.shiftKey) return; // 配合框选
+                // 如果不在框选状态，点击选中单个
+                if (!isSelecting) {
+                    selectedCells.clear();
+                    document.querySelectorAll('.table-input.selected').forEach(el => el.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedCells.add(this);
+                }
+            });
+            // 双击取消选中
+            inp.addEventListener('dblclick', function() {
+                this.classList.remove('selected');
+                selectedCells.delete(this);
+            });
+        });
+    }
+
+    // 框选逻辑: 鼠标拖动
+    document.addEventListener('mousedown', function(e) {
+        const target = e.target.closest('.table-input');
+        if (!target) return;
+        if (e.shiftKey) return;
+        // 开始框选
+        isSelecting = true;
+        selectionStartCell = target;
+        // 清除之前的选中
+        if (!e.ctrlKey && !e.metaKey) {
+            selectedCells.clear();
+            document.querySelectorAll('.table-input.selected').forEach(el => el.classList.remove('selected'));
+        }
+        target.classList.add('selected');
+        selectedCells.add(target);
+    });
+
+    document.addEventListener('mousemove', function(e) {
+        if (!isSelecting) return;
+        const target = e.target.closest('.table-input');
+        if (!target) return;
+        if (selectedCells.has(target)) return;
+        // 范围选择: 从 startCell 到 target 的所有同列? 简单处理: 选中所有在start和target之间的同辈input
+        const allInputs = Array.from(document.querySelectorAll('#dynamic-table-body .table-input'));
+        const startIdx = allInputs.indexOf(selectionStartCell);
+        const endIdx = allInputs.indexOf(target);
+        if (startIdx === -1 || endIdx === -1) return;
+        const minIdx = Math.min(startIdx, endIdx);
+        const maxIdx = Math.max(startIdx, endIdx);
+        // 清除之前选中(如果没按住ctrl)
+        if (!e.ctrlKey && !e.metaKey) {
+            selectedCells.clear();
+            document.querySelectorAll('.table-input.selected').forEach(el => el.classList.remove('selected'));
+        }
+        for (let i = minIdx; i <= maxIdx; i++) {
+            const cell = allInputs[i];
+            if (cell) {
+                cell.classList.add('selected');
+                selectedCells.add(cell);
+            }
+        }
+    });
+
+    document.addEventListener('mouseup', function() {
+        isSelecting = false;
+        selectionStartCell = null;
+    });
+
+    // 初始化表格: 1行
+    function initTable() {
+        const tbody = document.getElementById('dynamic-table-body');
+        tbody.innerHTML = '';
+        const firstRow = createRow(0, null);
+        tbody.appendChild(firstRow);
+        updateYearDisplay();
+    }
+
+    // 粘贴Excel数据模态框
+    function createPasteModal() {
+        const modal = document.createElement('div');
+        modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;';
+        modal.innerHTML = `
+            <div style="background:white;border-radius:12px;padding:30px;max-width:600px;width:90%;"></div>
+                <h3 style="margin-bottom:20px;color:var(--primary);">📋 粘贴Excel数据</h3>
+                <p style="margin-bottom:15px;color:var(--gray);">请将Excel中的数据(5列)粘贴到下方文本框中:</p>
+                <textarea id="paste-textarea" style="width:100%;height:200px;padding:15px;border:2px solid var(--light-gray);border-radius:8px;font-family:monospace;font-size:14px;resize:vertical;" placeholder="粘贴数据格式示例(制表符分隔):\n0.5\t1\t100\t0\t50\n0.5\t1\t100\t0\t50"></textarea>
+                <div style="margin-top:20px;display:flex;gap:15px;justify-content:flex-end;"></div>
+                    <button id="cancel-paste" class="action-btn secondary">取消</button>
+                    <button id="confirm-paste" class="action-btn">确认粘贴</button>
+                </div>
+            </div>
+        `;
+        modal.querySelector('#cancel-paste').addEventListener('click', () => document.body.removeChild(modal));
+        modal.querySelector('#confirm-paste').addEventListener('click', function() {
+            const textarea = modal.querySelector('#paste-textarea');
+            const data = textarea.value;
+            if (!data.trim()) { alert('请先粘贴数据!'); return; }
+            pasteDataToTable(data);
+            document.body.removeChild(modal);
+        });
+        modal.addEventListener('click', function(e) { if (e.target === modal) document.body.removeChild(modal); });
+        return modal;
+    }
+
+    function pasteDataToTable(data) {
+        const rows = data.split('\n').filter(row => row.trim() !== '');
+        const inputs = document.querySelectorAll('#dynamic-table-body .table-input');
+        let successCount = 0;
+        rows.forEach((row, rowIndex) => {
+            const values = row.split('\t').map(v => v.trim());
+            if (values.length !== 5) return;
+            values.forEach((value, colIndex) => {
+                const inputIndex = rowIndex * 5 + colIndex;
+                if (inputIndex < inputs.length) {
+                    inputs[inputIndex].value = value;
+                    successCount++;
+                }
+            });
+        });
+        showToast(`成功粘贴 ${rows.length} 行数据!`, 'success');
+    }
+
+    function copyTableData() {
+        const inputs = document.querySelectorAll('#dynamic-table-body .table-input');
+        const rows = document.querySelectorAll('#dynamic-table-body tr').length;
+        let copyText = '';
+        for (let i = 0; i < rows; i++) {
+            const rowData = [];
+            for (let j = 0; j < 5; j++) {
+                const index = i * 5 + j;
+                rowData.push(inputs[index].value);
+            }
+            copyText += rowData.join('\t') + '\n';
+        }
+        navigator.clipboard.writeText(copyText).then(() => {
+            showToast('表格数据已复制到剪贴板!', 'success');
+        }).catch(() => {
+            const textarea = document.createElement('textarea');
+            textarea.value = copyText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('表格数据已复制!', 'success');
+        });
+    }
+
+    function fillFromFirstRow() {
+        const rows = document.querySelectorAll('#dynamic-table-body tr');
+        if (rows.length < 2) { showToast('至少需要2行数据才能填充', 'warning'); return; }
+        const firstInputs = rows[0].querySelectorAll('.table-input');
+        const firstValues = Array.from(firstInputs).map(i => i.value);
+        for (let i = 1; i < rows.length; i++) {
+            const inputs = rows[i].querySelectorAll('.table-input');
+            inputs.forEach((input, idx) => {
+                if (idx < firstValues.length) {
+                    input.value = firstValues[idx];
+                    input.dispatchEvent(new Event('input', {bubbles: true}));
+                }
+            });
+        }
+        showToast(`已从第1行填充到第${rows.length}行`, 'success');
+    }
+
+    // Toast
+    function showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = 'toast show';
+        const colors = { success: 'var(--success)', error: 'var(--error)', info: 'var(--secondary)', warning: 'var(--warning)' };
+        toast.style.backgroundColor = colors[type] || colors.success;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => document.body.removeChild(toast), 300);
+        }, 3000);
+    }
+
+    // 运输表生成
+    function generateTransportTable() {
+        const months = parseInt(document.getElementById('yunshu_month').value) || 0;
+        const tbody = document.getElementById('dynamic-table-body2');
+        tbody.innerHTML = '';
+        for (let i = 0; i < months; i++) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>第${i+1}月</td><td><input type="number" name="TYS[]" class="param-input" value="25" min="-20" max="60" step="0.1" required></td>`;
+            tbody.appendChild(tr);
+        }
+    }
+
+    // 表单提交 (模拟)
+    async function handleSubmit() {
+        const btn = document.getElementById('analyze-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> 计算中...';
+        // 收集数据
+        const form = document.getElementById('soh-form');
+        const formData = new FormData(form);
+        const params = {
+            What_typecell: formData.get('What_typecell'),
+            TRrate: parseFloat(formData.get('TRrate')),
+            Twork: parseFloat(formData.get('Twork')),
+            yunshu_month: parseInt(formData.get('yunshu_month')),
+            yunshu_soc: parseFloat(formData.get('yunshu_soc')),
+            Qloss_yushu: parseFloat(formData.get('Qloss_yushu')),
+            TYS: Array.from(formData.getAll('TYS[]')).map(Number),
+            rateP: Array.from(formData.getAll('rateP[]')).map(Number),
+            timecycle: Array.from(formData.getAll('timecycle[]')).map(Number),
+            dod: Array.from(formData.getAll('dod[]')).map(Number),
+            dodmin: Array.from(formData.getAll('dodmin[]')).map(Number),
+            soc: Array.from(formData.getAll('soc[]')).map(Number),
+        };
+        // 模拟请求
+        try {
+            const response = await fetch('/api/calculate', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(params)
+            });
+            const result = await response.json();
+            if (result.success) {
+                displayResults(result);
+            } else {
+                showError(result.message);
+            }
+        } catch (error) {
+            showError('请求失败: ' + error.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '📈 重新计算';
+        }
+    }
+
+    function displayResults(result) {
+        // 示例: 更新图表区域
+        const chartContainer = document.querySelector('.chart-container');
+        chartContainer.innerHTML = '';
+        if (result.figures && result.figures.length) {
+            result.figures.forEach((img, idx) => {
+                const imgEl = document.createElement('img');
+                imgEl.src = `data:image/png;base64,${img}`;
+                imgEl.alt = idx === 0 ? 'SOH图表' : 'RTE图表';
+                imgEl.style.width = '80%';
+                imgEl.style.borderRadius = '7px';
+                imgEl.style.margin = '10px auto';
+                chartContainer.appendChild(imgEl);
+            });
+        } else {
+            chartContainer.innerHTML = '<p style="color:var(--gray);">计算结果图表将在此显示</p>';
+        }
+        if (result.excel_data) {
+            window._excelData = result.excel_data;
+        }
+        document.querySelector('.result-container').scrollIntoView({behavior: 'smooth'});
+    }
+
+    function showError(message) {
+        let container = document.querySelector('.error-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.className = 'error-container';
+            container.innerHTML = `<div class="error-icon"></div class="error-icon">⚠️</div><div></div><div class="error-message"></div><strong>系统错误：</strong><div class="error-details"></div></div></div></div>`;
+            document.querySelector('.container').prepend(container);
+        }
+        container.querySelector('.error-details').textContent = message;
+        container.scrollIntoView({behavior: 'smooth'});
+    }
+
+    function handleDownload() {
+        if (window._excelData) {
+            const link = document.createElement('a');
+            link.href = `data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,${window._excelData}`;
+            link.download = `SOH数据报告_${new Date().toISOString().slice(0,10)}.xlsx`;
+            link.click();
+        } else {
+            alert('没有可下载的数据，请先计算。');
+        }
+    }
+
+    // 事件绑定
+    document.addEventListener('DOMContentLoaded', function() {
+        initTable();
+        generateTransportTable();
+
+        document.getElementById('generate-table-transport').addEventListener('click', generateTransportTable);
+        document.getElementById('paste-data-btn').addEventListener('click', function() {
+            const hint = document.getElementById('paste-hint');
+            hint.style.display = hint.style.display === 'none' ? 'block' : 'none';
+            const modal = createPasteModal();
+            document.body.appendChild(modal);
+        });
+        document.getElementById('clear-data-btn').addEventListener('click', function() {
+            if (confirm('确定要清空所有表格数据吗?')) {
+                document.querySelectorAll('#dynamic-table-body .table-input').forEach((inp, idx) => {
+                    const col = idx % 5;
+                    const defaults = ['0.5','1','100','0','50'];
+                    inp.value = defaults[col];
+                });
+                showToast('数据已清空!', 'info');
+            }
+        });
+        document.getElementById('copy-data-btn').addEventListener('click', copyTableData);
+        document.getElementById('fill-from-first-btn').addEventListener('click', fillFromFirstRow);
+        document.getElementById('analyze-btn').addEventListener('click', handleSubmit);
+        document.getElementById('back-to-edit').addEventListener('click', function() {
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        });
+        // 退出
+        document.getElementById('logoutButton').addEventListener('click', function(e) {
+            e.preventDefault();
+            this.innerHTML = '<span class="spinner"></span> 退出中...';
+            fetch('/api/auth/logout', {method:'POST'}).then(r=>r.json()).then(d=>{
+                if(d.success) setTimeout(()=>window.location.href='/auth',2000);
+                else alert('退出失败');
+            }).catch(()=>alert('请求失败'));
+        });
+        // 表单阻止默认提交
+        document.getElementById('soh-form').addEventListener('submit', e=>e.preventDefault());
+    });
+
+    // 初始化下载按钮状态
+    window._excelData = null;
+</script>
+</body>
+</html>

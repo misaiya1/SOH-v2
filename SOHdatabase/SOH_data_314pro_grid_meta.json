@@ -1,0 +1,226 @@
+{
+  "generated_at": "2026-11-13T14:09:38",
+  "script": "build_314pro_grid.py",
+  "source": {
+    "path": "SOHdatabase\\source\\01_技术协议_工况寿命表_长表_ZQ.xlsx",
+    "sheet": "Sheet2",
+    "sha256": "d2a8913408cbe25e90fdfb804357a7ce279fdd7dd09d0bd7d2c81a0478d19bdc"
+  },
+  "grid": {
+    "lo": 0.1,
+    "hi": 0.5,
+    "step": 0.005,
+    "n_rates": 81
+  },
+  "anchors": [
+    0.25,
+    0.33,
+    0.5
+  ],
+  "measured_cycles": [
+    1.0,
+    1.5,
+    2.0
+  ],
+  "target_cycles": [
+    2.5,
+    3.0
+  ],
+  "method": {
+    "rate": "0.25/0.33/0.5 原样复制；0.25~0.5 相邻锚点线性插值；0.10~0.25 用 0.25→0.33 斜率线性外推；相邻锚点缺值时留空。",
+    "cycles": "1/1.5/2 用协议表原值；2.5/3 用方案D：Δ(t)=SOH(1次)−SOH(2次) 取实测差值，实测段之后按 Δ=a·t^p 延伸，SOH(c)=SOH(1次)−(c−1)·Δ。1/1.5/2 未经任何平滑。"
+  },
+  "delta": {
+    "Rate=0.250": {
+      "a": 0.01655,
+      "p": 0.7339,
+      "measured_until_year": 19,
+      "delta_at_measured_end_pp": 14.53,
+      "delta_at_year25_pp": 17.572
+    },
+    "Rate=0.330": {
+      "a": 0.016764,
+      "p": 0.7374,
+      "measured_until_year": 19,
+      "delta_at_measured_end_pp": 14.9,
+      "delta_at_year25_pp": 17.996
+    },
+    "Rate=0.500": {
+      "a": 0.01698,
+      "p": 0.7409,
+      "measured_until_year": 19,
+      "delta_at_measured_end_pp": 15.22,
+      "delta_at_year25_pp": 18.436
+    }
+  },
+  "linear_in_c_check": {
+    "Rate=0.250": {
+      "mean_pp": 0.268,
+      "max_pp": 0.705,
+      "signed_max_pp": 0.705,
+      "n_years": 20
+    },
+    "Rate=0.330": {
+      "mean_pp": 0.276,
+      "max_pp": 0.74,
+      "signed_max_pp": 0.74,
+      "n_years": 20
+    },
+    "Rate=0.500": {
+      "mean_pp": 0.286,
+      "max_pp": 0.78,
+      "signed_max_pp": 0.78,
+      "n_years": 20
+    }
+  },
+  "tables": {
+    "工作次数=1.000": {
+      "rows": 26,
+      "rate_kinds": {
+        "anchor": [
+          0.25,
+          0.33,
+          0.5
+        ],
+        "interp_count": 48,
+        "extrap_count": 30
+      },
+      "leave_middle_out": {
+        "mean_points": 0.0895,
+        "max_points": 0.1672,
+        "n_points": 26
+      },
+      "generated_by_model": false,
+      "soh_at_year25": {
+        "0.25": 69.18,
+        "0.33": 68.68,
+        "0.5": 68.14
+      }
+    },
+    "工作次数=1.500": {
+      "rows": 26,
+      "rate_kinds": {
+        "anchor": [
+          0.25,
+          0.33,
+          0.5
+        ],
+        "interp_count": 48,
+        "extrap_count": 30
+      },
+      "leave_middle_out": {
+        "mean_points": 0.1225,
+        "max_points": 0.2736,
+        "n_points": 23
+      },
+      "generated_by_model": false,
+      "soh_at_year25": {
+        "0.25": null,
+        "0.33": null,
+        "0.5": null
+      }
+    },
+    "工作次数=2.000": {
+      "rows": 26,
+      "rate_kinds": {
+        "anchor": [
+          0.25,
+          0.33,
+          0.5
+        ],
+        "interp_count": 48,
+        "extrap_count": 30
+      },
+      "leave_middle_out": {
+        "mean_points": 0.1321,
+        "max_points": 0.2728,
+        "n_points": 20
+      },
+      "generated_by_model": false,
+      "soh_at_year25": {
+        "0.25": null,
+        "0.33": null,
+        "0.5": null
+      }
+    },
+    "工作次数=2.500": {
+      "rows": 26,
+      "rate_kinds": {
+        "anchor": [
+          0.25,
+          0.33,
+          0.5
+        ],
+        "interp_count": 48,
+        "extrap_count": 30
+      },
+      "leave_middle_out": {
+        "mean_points": 0.2072,
+        "max_points": 0.3888,
+        "n_points": 26
+      },
+      "generated_by_model": true,
+      "soh_at_year25": {
+        "0.25": 42.82,
+        "0.33": 41.69,
+        "0.5": 40.49
+      }
+    },
+    "工作次数=3.000": {
+      "rows": 26,
+      "rate_kinds": {
+        "anchor": [
+          0.25,
+          0.33,
+          0.5
+        ],
+        "interp_count": 48,
+        "extrap_count": 30
+      },
+      "leave_middle_out": {
+        "mean_points": 0.2464,
+        "max_points": 0.4626,
+        "n_points": 26
+      },
+      "generated_by_model": true,
+      "soh_at_year25": {
+        "0.25": 34.04,
+        "0.33": 32.69,
+        "0.5": 31.27
+      }
+    }
+  },
+  "rte_db": {
+    "path": "SOHdatabase\\SOH_data_314pro_rte.db",
+    "sha256": "b5d87e965010e9086da52321a883dbd58124b5101d0133fd48a1bca8b5723a7a",
+    "tables": {
+      "工作次数=1.000": {
+        "rows": 26,
+        "generated_by_model": false
+      },
+      "工作次数=1.500": {
+        "rows": 24,
+        "generated_by_model": false
+      },
+      "工作次数=2.000": {
+        "rows": 20,
+        "generated_by_model": false
+      },
+      "工作次数=2.500": {
+        "rows": 20,
+        "generated_by_model": true
+      },
+      "工作次数=3.000": {
+        "rows": 20,
+        "generated_by_model": true
+      }
+    }
+  },
+  "notes": [
+    "1/1.5/2 全部保留协议表原值，未做平滑。",
+    "2 次/天在协议表里只到第 17~18 年；2.5/3 沿用 1 次/天的时间轴，超出实测段的 Δ 由幂律延伸（与 587 的做法一致）。",
+    "0.25P × 3 次/天 正好 24 小时、零静置，按用户决定保留。",
+    "RTE 未入库：314Pro 仍用 app.py 里的傅里叶模型，锚点与协议表一致。"
+  ],
+  "sha256": "df10f8c71f215652756fe70f182e5f56d65adf87923265ed9be1a66b2604a499"
+}

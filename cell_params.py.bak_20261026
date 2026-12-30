@@ -1,0 +1,213 @@
+# -*- coding: utf-8 -*-
+"""
+电芯参数表
+==========
+按 (电芯类型, 供应商) 取一套参数，供 app.py 的 587Ah-常规电芯分支使用。
+
+键 = (cell_type, supplier)
+    cell_type : 前端下拉框 What_typecell 的值，这里只登记 '587_nonLi'
+    supplier  : 前端下拉框 What_gys 的值 —— 'HC'=海辰, 'RP'=瑞浦, 'YW'=亿纬, 'JK'=晶科自研
+
+取值规则（见 get_cell_params）：
+    1. 表里登记过该组合      -> 用登记的那套（仅覆盖列出的键，其余继承 DEFAULT_CONVENTIONAL）
+    2. 587 但供应商没登记    -> 用 587_GENERIC（没有 Qmin，即结果卡显示"无此产品"）
+    3. 其它电芯类型（314）   -> 用 DEFAULT_CONVENTIONAL
+
+所有默认值都等于 2026-10-25 改造前 587/314 共用分支里的硬编码值，
+因此"没填的项"行为与改造前完全一致。填一个键，只影响该组合。
+"""
+
+import sqlite3
+
+import numpy as np
+import pandas as pd
+from scipy.interpolate import interp1d
+
+
+# ---------------------------------------------------------------------------
+# 默认参数（= 改造前 app.py:523-539 / 576-578 / 585 / 606 里的硬编码值）
+# ---------------------------------------------------------------------------
+DEFAULT_CONVENTIONAL = {
+    # ---- 产品/成组参数：只影响 Etotal（系统能量）和结果卡展示 ----
+    'voltage': '2.6V-3.65V',      # 展示用电压窗口，不参与计算
+    'nominal_v': 3.2,             # 单体标称电压 V，参与 Etotal = Qmin*Numcell*nominal_v/1e6*Erate*TRrate
+    'num_cell': 3328,             # 系统串联电芯数
+    'q_min': None,                # 供应商最低容量 Ah；None = 该供应商无此产品
+    'erate': [                    # 首年倍率 -> 能量系数；按"倍率严格大于下限"从大到小匹配
+        (0.33, 0.975),            # firstrate > 0.33
+        (0.25, 0.98),             # 0.25 < firstrate <= 0.33
+        (0.0, 0.99),              # firstrate <= 0.25
+    ],
+
+    # ---- 循环老化 ----
+    'cycle_db': 'SOHdatabase/SOH_data.db',   # 循环寿命库，相对启动目录(os.getcwd())
+    'ea_cycle': 18.5,             # 循环阿伦尼乌斯活化能 kJ/mol
+    'tref_cycle': 27.0,           # 循环参考温度 ℃
+
+    # ---- 存储/运输老化 ----
+    'storage_csv': '亿纬常规314Ah.csv',  # Storage_data/ 下的日历老化表，列名即温度(0degC...60degC)
+    'soc_cunref': 0.5,            # 存储数据对应的基准 SOC（用于按 OCV 把 SOC 修到等效时间轴）
+    'ocv_csv': 'neibu_file/OCVneg.csv',  # 负极 OCV-SOC 曲线，用来算 SOC 修正倍率
+
+    # ---- 电芯->系统 修正 ----
+    'p_chao': 1.0,                # 超配系数（314_pro 是 328/317≈1.0347）
+    'dsoh_yz': 0.02,              # 第 1 年起扣的固定 SOH 绝对量（0.02 = 2 个百分点），第 0 年不扣
+    'dsoh_yz_by_year': None,      # 按年递减的成组衰减，覆盖 dsoh_yz；单位同 dsoh_yz（小数，0.017=1.7 个百分点），
+                                  # 第 i 年取第 i-1 项，超出长度一直用最后一项，第 0 年不扣
+
+    # ---- 工况点限制（None = 不限制；587 海辰/瑞浦用实测工况集） ----
+    'allowed_rates': None,        # 允许的倍率，超出就近吸附（平局取较大）
+    'allowed_cycles': None,       # 允许的每天循环次数，同上
+    'rte_db': None,               # RTE 实测库；None = 用下面的傅里叶模型
+
+    # ---- RTE 模型 ----
+    'rte_rate': [0.125, 0.25, 0.33, 0.5, 0.67, 1.0],       # RTE 实测点：倍率
+    'rte_value': [0.9681, 0.954, 0.947, 0.944, 0.93441, 0.91688],  # RTE 实测点：对应 RTE(0~1)
+    'rte_min_rate': 0.25,         # 插值倍率下限，低于它按 0.25 算（避免外插失控）
+    'fourier': {                  # RTE 衰减形状函数的傅里叶+多项式+交叉项系数
+        'a0': -12.69,
+        'a1': -0.004103, 'b1': -0.02578,
+        'a2': 0.007126, 'b2': 0.003279,
+        'a3': -0.001115, 'b3': -0.003325,
+        'a4': -0.001178, 'b4': 0.0002223,
+        'a5': 0.0006998, 'b5': 0.0003467,
+        'c0': 15.59, 'c1': -7.708, 'c2': 10.01,
+        'd0': -0.3425, 'd1': -1.615, 'd2': 6.071, 'd3': 1.74, 'd4': -10.04,
+        'w': 16.07,
+    },
+    'rte_offset': (0.4018, 0.2987),   # RTE 固定损耗项 (a*rate + b)/100，即 BMS/辅电开销
+    'rte_base': [                     # RTE 首点归零基准：(倍率, RTE)
+        (1.00, 0.917), (0.50, 0.940), (0.33, 0.945), (0.25, 0.950), (0.00, 0.950),
+    ],
+}
+
+
+# 587 但供应商没登记（亿纬/晶科自研）：没有 Qmin，能量显示"无此产品"，
+# 但 SOH/RTE 仍按默认曲线算 —— 与改造前 587+YW/JK 的行为一致。
+_587_GENERIC = dict(DEFAULT_CONVENTIONAL, q_min=None)
+
+
+# ---------------------------------------------------------------------------
+# 587Ah 各供应商参数
+#
+# 现状（2026-10-25）：
+#   两套参数除了 q_min 之外完全相同，所以两家 587 目前算出的 SOH/RTE 曲线一模一样。
+#   要出现差异，至少得改下面这几项（按影响从大到小）：
+#     cycle_db     循环寿命库       —— 现在两家共用 314 的库
+#     storage_csv  日历老化表       —— 现在两家共用 亿纬常规314Ah.csv
+#     rte_rate/rte_value + fourier —— 现在两家共用 314 的 RTE 曲线
+#     ea_cycle/tref_cycle, dsoh_yz, p_chao, erate, num_cell
+# ---------------------------------------------------------------------------
+CELL_PARAMS = {
+    # 海辰 587Ah（604Ah 规格）
+    ('587_nonLi', 'HC'): dict(_587_GENERIC,
+        q_min=604,
+        storage_csv='海辰常规587Ah.csv',   # 源: 02_海辰\海辰587电芯日历寿命.xlsx -> Calendar Degradation
+        soc_cunref=0.27,                   # 该表测的是 27% SOC 存放
+        cycle_db='SOHdatabase/SOH_data_587_HC.db',  # 源: 技术协议 PDF 第 13~14 页（604Ah 组）
+        rte_db='SOHdatabase/SOH_data_587_HC_rte.db',  # 同源 PDF 的 RTE 列
+        # 成组附加衰减按年递减：第1~5年扣 1.7/1.4/1.1/0.8/0.5 个百分点，第5年及以后都是 0.5，第0年不扣
+        dsoh_yz_by_year=(0.017, 0.014, 0.011, 0.008, 0.005),
+        allowed_rates=[0.25, 0.33, 0.5],
+        allowed_cycles=[1.0, 1.5, 2.0],
+    ),
+
+    # 瑞浦 588Ah
+    ('587_nonLi', 'RP'): dict(_587_GENERIC,
+        q_min=588,
+        storage_csv='瑞浦常规588Ah.csv',   # 源: 03_瑞浦\瑞浦588Ah电芯日历寿命-2026.12.9.xlsx -> Calendar Degradation
+        soc_cunref=0.27,                   # 该表测的是 27% SOC 存放
+        cycle_db='SOHdatabase/SOH_data_587_RP.db',  # 源: 瑞浦588Ah电芯SOH_20260905.xlsx「电芯SOH」
+        rte_db='SOHdatabase/SOH_data_587_RP_rte.db',  # 同源 xlsx 的 RTE 列
+        # 成组附加衰减按年递减：第1~5年扣 1.7/1.4/1.1/0.8/0.5 个百分点，第5年及以后都是 0.5，第0年不扣
+        dsoh_yz_by_year=(0.017, 0.014, 0.011, 0.008, 0.005),
+        allowed_rates=[0.25, 0.33, 0.5],
+        allowed_cycles=[1.0, 1.5, 2.0],
+    ),
+}
+
+
+def get_cell_params(cell_type, supplier):
+    """返回该 (电芯类型, 供应商) 的完整参数字典；未登记的组合走默认值。"""
+    if cell_type == '587_nonLi':
+        return CELL_PARAMS.get((cell_type, supplier), _587_GENERIC)
+    return DEFAULT_CONVENTIONAL
+
+
+def pick_erate(erate_table, firstrate):
+    """按"倍率严格大于下限"从大到小匹配，返回能量系数 Erate。
+    例：[(0.33,0.975),(0.25,0.98),(0.0,0.99)] + firstrate=0.5 -> 0.975
+    """
+    for floor, value in erate_table:
+        if firstrate > floor:
+            return value
+    return erate_table[-1][1]
+
+
+def snap_value(value, allowed):
+    """把数值就近吸附到允许集合；正好在中间时取较大值（结果更保守）"""
+    return min(allowed, key=lambda a: (abs(a - value), -a))
+
+
+def snap_list(values, allowed, label, unit):
+    """返回 (吸附后的列表, {年序号(0基): '倍率 0.4P→0.33P'} 这样的说明)"""
+    out, notes = [], {}
+    for i, v in enumerate(values):
+        nv = snap_value(v, allowed)
+        out.append(nv)
+        if abs(nv - v) > 1e-9:
+            notes[i] = f'{label} {v:g}{unit}→{nv:g}{unit}'
+    return out, notes
+
+
+def format_snap_note(notes_by_year, total_years):
+    """把 {年序号(0基): 说明} 汇总成一句话，连续年份合并成区间
+    例：{0:'倍率 0.4P→0.33P', 1:'倍率 0.4P→0.33P'} -> '第1~2年 倍率 0.4P→0.33P'
+    """
+    if not notes_by_year:
+        return ''
+    groups = {}
+    for i, text in notes_by_year.items():
+        groups.setdefault(text, []).append(i)
+    parts = []
+    for text, idxs in groups.items():
+        idxs = sorted(idxs)
+        if idxs == list(range(len(idxs))):
+            span = f'全部{total_years}年' if len(idxs) == total_years else f'第1~{len(idxs)}年'
+        elif idxs == list(range(idxs[0], idxs[-1] + 1)):
+            span = f'第{idxs[0] + 1}~{idxs[-1] + 1}年'
+        else:
+            span = '、'.join(f'第{i + 1}年' for i in idxs)
+        parts.append(f'{span} {text}')
+    return '；'.join(parts)
+
+
+def lookup_rte(db_path, cycles, rate, year):
+    """从 RTE 实测库取某等效年、某工况的 RTE(0~1)；查不到返回 None"""
+    table = f'工作次数={cycles:.3f}'
+    col = f'Rate={rate:.3f}'
+    try:
+        conn = sqlite3.connect(db_path)
+        df = pd.read_sql_query(f'select 时间, "{col}" from "{table}"', conn)
+    except Exception:
+        return None
+    finally:
+        if 'conn' in locals():
+            conn.close()
+    if df.empty or col not in df.columns:
+        return None
+    x = df['时间'].values.astype(float)
+    y = df[col].values.astype(float)
+    ok = np.isfinite(x) & np.isfinite(y)
+    if ok.sum() < 2:
+        return None
+    return float(interp1d(x[ok], y[ok], kind='linear', fill_value='extrapolate')(year))
+
+
+def as_arrays(params):
+    """把列表型参数转成 np.array，避免每次调用都重新构造。"""
+    return {
+        'rte_rate': np.array(params['rte_rate'], dtype=float),
+        'rte_value': np.array(params['rte_value'], dtype=float),
+        'rte_base': np.array(params['rte_base'], dtype=float),
+    }

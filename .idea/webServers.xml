@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="WebServers">
+    <option name="servers">
+      <webServer id="10a6a9aa-e3fc-450e-9e43-70ebd567b225" name="jinko-dev-10.21.13.41">
+        <fileTransfer rootFolder="/home/ops" accessType="SFTP" host="10.21.13.41" port="10022" sshConfigId="98120cf3-e6e8-4e61-881a-1ae1a5927fa9" sshConfig="ops@10.21.13.41:10022 password">
+          <advancedOptions>
+            <advancedOptions dataProtectionLevel="Private" keepAliveTimeout="0" passiveMode="true" shareSSLContext="true" isUseSudo="true" />
+          </advancedOptions>
+        </fileTransfer>
+      </webServer>
+    </option>
+  </component>
+</project>

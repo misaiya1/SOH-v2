@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电芯研发数据分析系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+    <style>
+        /* 注册表单专用样式 */
+        .auth-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 128, 0.1);
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff, #f8f9fa);
+        }
+
+        .card-header {
+            background: linear-gradient(90deg, #1a2980, #26d0ce);
+            color: white;
+            text-align: center;
+            padding: 25px 0;
+            border: none !important;
+        }
+
+        .card-title {
+            font-weight: 700;
+            font-size: 1.8rem;
+            letter-spacing: 0.5px;
+            margin: 0;
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 1.8rem;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.95rem;
+        }
+
+        .form-label i {
+            margin-right: 8px;
+            color: #1a2980;
+        }
+
+        .input-group-icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            z-index: 4;
+            color: #6c757d;
+            font-size: 1.1rem;
+        }
+
+        .form-control {
+            padding: 14px 20px 14px 45px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 1rem;
+            height: auto;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+        }
+
+        .form-control:focus {
+            background-color: white;
+            border-color: #26d0ce;
+            box-shadow: 0 0 0 3px rgba(38, 208, 206, 0.2);
+        }
+
+        .form-control.with-icon {
+            padding-left: 45px;
+            width: 100%;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            z-index: 5;
+            font-size: 1.1rem;
+            transition: color 0.2s;
+        }
+
+        .password-toggle:hover {
+            color: #1a2980;
+        }
+
+        .invalid-feedback {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #dc3545;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #1a2980, #26d0ce);
+            border: none;
+            padding: 12px 24px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #161f6c, #20b2aa);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(26, 41, 128, 0.25);
+        }
+
+        .divider {
+            position: relative;
+            text-align: center;
+            margin: 25px 0;
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: calc(50% - 60px);
+            height: 1px;
+            background: #dee2e6;
+        }
+
+        .divider::before {
+            left: 0;
+        }
+
+        .divider::after {
+            right: 0;
+        }
+
+        .social-login {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .social-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .google {
+            background: linear-gradient(45deg, #4285F4, #34A853);
+        }
+
+        .facebook {
+            background: linear-gradient(45deg, #3b5998, #8b9dc3);
+        }
+
+        .twitter {
+            background: linear-gradient(45deg, #1DA1F2, #0084b4);
+        }
+
+        .login-link {
+            text-align: center;
+            margin: 20px 0 15px;
+        }
+
+        .login-link a {
+            color: #1a2980;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .login-link a:hover {
+            color: #26d0ce;
+            text-decoration: underline;
+        }
+
+        .terms-text {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #6c757d;
+            line-height: 1.5;
+            margin-top: 15px;
+        }
+
+        .terms-text a {
+            color: #1a2980;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .terms-text a:hover {
+            color: #26d0ce;
+            text-decoration: underline;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .card-body {
+                padding: 25px 15px;
+            }
+
+            .form-control {
+                padding: 12px 15px 12px 40px;
+            }
+        }
+    </style>
+
+</head>
+<body>
+{% include 'navbar.html' %}
+
+{#<div class="container" style="width: 100%">#}
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="auth-card card">
+                <div class="card-header">
+                    <h2 class="card-title">创建账户</h2>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" novalidate>
+                        <div class="form-group">
+                            <label class="form-label" for="username">
+                                <i class="fas fa-user"></i> 用户名
+                            </label>
+                            <div class="input-group-icon">
+                                <i class="fas fa-user input-icon"></i>
+                                <input type="text" name="user_name" class="form-control form-control-lg with-icon" id="username"
+                                       placeholder="输入您的用户名">
+                            </div>
+                            <div class="invalid-feedback">
+                                用户名不能为空
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="email">
+                                <i class="fas fa-envelope"></i> 邮箱地址
+                            </label>
+                            <div class="input-group-icon">
+                                <i class="fas fa-envelope input-icon"></i>
+                                <input type="email" name="email_name" class="form-control form-control-lg with-icon" id="email"
+                                       placeholder="example@mail.com">
+                            </div>
+                            <div class="invalid-feedback">
+                                请输入有效的邮箱地址
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="password">
+                                <i class="fas fa-lock"></i> 设置密码
+                            </label>
+                            <div class="input-group-icon">
+                                <i class="fas fa-lock input-icon"></i>
+                                <input type="password" name="psd" class="form-control form-control-lg with-icon" id="password"
+                                       placeholder="至少8个字符">
+                                <button type="button" class="password-toggle">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback">
+                                密码必须至少8个字符
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="password2">
+                                <i class="fas fa-lock"></i> 确认密码
+                            </label>
+                            <div class="input-group-icon">
+                                <i class="fas fa-lock input-icon"></i>
+                                <input type="password" name="psd2" class="form-control form-control-lg with-icon" id="password2"
+                                       placeholder="再次输入密码">
+                                <button type="button" class="password-toggle">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback">
+                                两次输入的密码不一致
+                            </div>
+                        </div>
+
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-user-plus me-2"></i> 注册账户
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="divider">
+                        或通过以下方式注册
+                    </div>
+
+                    <div class="social-login">
+                        <a href="#" class="social-btn google">
+                            <i class="fab fa-google"></i>
+                        </a>
+                        <a href="#" class="social-btn facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="social-btn twitter">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                    </div>
+
+                    <div class="login-link">
+                        <p class="text-muted">已有账户？
+                            <a href="/login">立即登录</a>
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+{#</div>#}
+
+<script>
+    // 密码显示/隐藏功能
+    document.querySelectorAll('.password-toggle').forEach(button => {
+        button.addEventListener('click', function () {
+            const input = this.closest('.input-group-icon').querySelector('input');
+            const icon = this.querySelector('i');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+    });
+
+    // 修复后的表单验证
+    document.querySelector('form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        let valid = true;
+
+        // 用户名验证
+        const username = document.getElementById('username');
+        if (!username.value.trim()) {
+            username.classList.add('is-invalid');
+            valid = false;
+        } else {
+            username.classList.remove('is-invalid');
+        }
+
+        // 邮箱验证 (添加正则验证)
+        const email = document.getElementById('email');
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email.value.trim())) {
+            email.classList.add('is-invalid');
+            valid = false;
+        } else {
+            email.classList.remove('is-invalid');
+        }
+
+        // 密码验证
+        const password = document.getElementById('password');
+        if (password.value.length < 8) {
+            password.classList.add('is-invalid');
+            valid = false;
+        } else {
+            password.classList.remove('is-invalid');
+        }
+
+        // 确认密码验证
+        const password2 = document.getElementById('password2');
+        if (password.value !== password2.value) {
+            password2.classList.add('is-invalid');
+            valid = false;
+        } else {
+            password2.classList.remove('is-invalid');
+        }
+
+        // 修复点：验证通过后执行实际提交
+        if (valid) {
+            // 实际提交表单
+            this.submit();
+        }
+    });
+</script>
+</body>
+</html>

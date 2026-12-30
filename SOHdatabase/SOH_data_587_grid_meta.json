@@ -1,0 +1,155 @@
+{
+  "generated_at": "2026-10-26T19:25:42",
+  "script": "build_587_rate_grid.py",
+  "grid": {
+    "lo": 0.2,
+    "hi": 0.5,
+    "step": 0.005,
+    "n_rates": 61
+  },
+  "anchors": [
+    0.25,
+    0.33,
+    0.5
+  ],
+  "method": "逐时间点、逐\"工作次数\"表独立处理：0.25/0.33/0.5 原样复制；0.25~0.5 相邻锚点线性插值；0.2~0.25 用 0.25→0.33 斜率线性外推；相邻锚点缺值时留空。",
+  "sources": {
+    "HC": {
+      "path": "SOHdatabase\\SOH_data_587_HC.db",
+      "sha256": "b297ff45d2f094ff565fed1627b5e41ec5f21b2a6c88887faa4b65f31f774a58"
+    },
+    "RP": {
+      "path": "SOHdatabase\\SOH_data_587_RP.db",
+      "sha256": "6fb8f07594fd886af5df727ad6b8f8691a48e9ac00975ad75e6bd975b82cc2f1"
+    }
+  },
+  "outputs": {
+    "HC": {
+      "path": "SOHdatabase\\SOH_data_587_HC_grid.db",
+      "sha256": "1b034d531c3b6358a2d9f6b7a7769290e831d9b130d47bd65bea2c26cb1f7dca"
+    },
+    "RP": {
+      "path": "SOHdatabase\\SOH_data_587_RP_grid.db",
+      "sha256": "08264a2e5b56ece4820f88f1e182f0deae2a847552487b59b90408cc3a095b27"
+    }
+  },
+  "validation": {
+    "HC": {
+      "工作次数=1.000": {
+        "rows": 21,
+        "leave_middle_out": {
+          "mean_points": 0.1632,
+          "max_points": 0.4448,
+          "n_points": 21
+        },
+        "anchor_columns_identical": true,
+        "rate_kinds": {
+          "anchor": [
+            0.25,
+            0.33,
+            0.5
+          ],
+          "interp_count": 48,
+          "extrap_count": 10
+        }
+      },
+      "工作次数=1.500": {
+        "rows": 14,
+        "leave_middle_out": {
+          "mean_points": 0.1903,
+          "max_points": 0.4368,
+          "n_points": 13
+        },
+        "anchor_columns_identical": true,
+        "rate_kinds": {
+          "anchor": [
+            0.25,
+            0.33,
+            0.5
+          ],
+          "interp_count": 48,
+          "extrap_count": 10
+        }
+      },
+      "工作次数=2.000": {
+        "rows": 14,
+        "leave_middle_out": {
+          "mean_points": 0.3008,
+          "max_points": 0.4508,
+          "n_points": 13
+        },
+        "anchor_columns_identical": true,
+        "rate_kinds": {
+          "anchor": [
+            0.25,
+            0.33,
+            0.5
+          ],
+          "interp_count": 48,
+          "extrap_count": 10
+        }
+      }
+    },
+    "RP": {
+      "工作次数=1.000": {
+        "rows": 26,
+        "leave_middle_out": {
+          "mean_points": 0.0957,
+          "max_points": 0.154,
+          "n_points": 26
+        },
+        "anchor_columns_identical": true,
+        "rate_kinds": {
+          "anchor": [
+            0.25,
+            0.33,
+            0.5
+          ],
+          "interp_count": 48,
+          "extrap_count": 10
+        }
+      },
+      "工作次数=1.500": {
+        "rows": 21,
+        "leave_middle_out": {
+          "mean_points": 0.1163,
+          "max_points": 0.1864,
+          "n_points": 21
+        },
+        "anchor_columns_identical": true,
+        "rate_kinds": {
+          "anchor": [
+            0.25,
+            0.33,
+            0.5
+          ],
+          "interp_count": 48,
+          "extrap_count": 10
+        }
+      },
+      "工作次数=2.000": {
+        "rows": 17,
+        "leave_middle_out": {
+          "mean_points": 0.1347,
+          "max_points": 0.196,
+          "n_points": 17
+        },
+        "anchor_columns_identical": true,
+        "rate_kinds": {
+          "anchor": [
+            0.25,
+            0.33,
+            0.5
+          ],
+          "interp_count": 48,
+          "extrap_count": 10
+        }
+      }
+    }
+  },
+  "notes": [
+    "海辰 1.5 次/天表在源库中由 1、2 次/天逐点平均得到，非实测；app.py 会据此标注。",
+    "瑞浦 9 个工况（0.25/0.33/0.5P × 1/1.5/2 次/天）均为供应商给定。",
+    "RTE 库未改动；app.py 查 RTE 时按最近实测倍率 0.25/0.33/0.5 取值。"
+  ]
+}
